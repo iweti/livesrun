@@ -1,0 +1,34 @@
+{
+  "name": "livesrun",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "npm run web -w @livesrun/mobile",
+    "mobile": "npm run start -w @livesrun/mobile",
+    "web": "npm run web -w @livesrun/mobile",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "build": "npm run build -w @livesrun/api",
+    "db:generate": "npm run db:generate -w @livesrun/api",
+    "db:migrate": "npm run db:migrate -w @livesrun/api",
+    "invite": "npm run invite -w @livesrun/api",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "dev:api": "npm run dev -w @livesrun/api"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "prettier": "^3.9.10",
+    "tsx": "^4.21.0",
+    "typescript": "~5.9.3",
+    "vitest": "^5.0.5"
+  },
+  "type": "module"
+}
