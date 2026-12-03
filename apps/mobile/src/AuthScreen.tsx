@@ -1,9 +1,10 @@
 import { API_ENABLED } from './features';
 import React, { useState, useEffect } from 'react';
-import { View, Text, Pressable, Platform, Linking } from 'react-native';
+import { View, Text, Pressable, Platform, Linking, useWindowDimensions } from 'react-native';
 import { auth, API_URL, json } from './auth';
 import { styles, color } from './theme';
 import { Field, Button, Icon } from './components/ui';
+import BrandHero from './components/BrandHero';
 export default function AuthScreen({
   onDemo,
   notify,
@@ -15,6 +16,8 @@ export default function AuthScreen({
   perform: (fn: () => Promise<void>) => Promise<void>;
   busy: boolean;
 }) {
+  const { width } = useWindowDimensions();
+  const stacked = width < 960;
   const [mode, setMode] = useState<'login' | 'signup' | 'reset' | 'newPassword'>('login'),
     [name, setName] = useState(''),
     [email, setEmail] = useState(''),
@@ -85,38 +88,23 @@ export default function AuthScreen({
     }
   }
   return (
-    <View style={styles.authGrid}>
-      <View style={styles.authStory}>
-        <Text style={styles.eyebrow}>PARA TODOS OS RITMOS</Text>
-        <Text style={styles.authHeadline}>
-          Cada movimento{`\n`}conta uma{`\n`}
-          <Text style={{ color: color.orange }}>história.</Text>
-        </Text>
-        <Text style={[styles.muted, { fontSize: 18, lineHeight: 29, maxWidth: 430 }]}>
-          Do primeiro quilômetro à próxima conquista. Um lugar para se mover, se conectar e evoluir
-          no seu próprio ritmo.
-        </Text>
-        <View style={[styles.row, { marginTop: 16 }]}>
-          <Icon name="footsteps-outline" tint={color.orange} />
-          <Text style={styles.small}>MOVIMENTE-SE. CONECTE-SE. EVOLUA.</Text>
-        </View>
+    <View style={[styles.authGrid, stacked && { flexDirection: 'column', maxWidth: 420 }]}>
+      <View style={[styles.authStory, !stacked && { flex: 1 }]}>
+        <BrandHero compact={stacked} />
       </View>
       <View style={[styles.card, styles.authForm]}>
-        <Text style={styles.eyebrow}>BEM-VINDO À LIVESRUN</Text>
-        <Text style={styles.sectionTitle}>
+        <Text accessibilityRole="header" style={styles.sectionTitle}>
           {mode === 'login'
-            ? 'Sua próxima história começa aqui.'
+            ? 'Acesse sua conta'
             : mode === 'signup'
-              ? 'Todo começo merece incentivo.'
+              ? 'Crie sua conta'
               : mode === 'reset'
-                ? 'Vamos recuperar seu acesso.'
-                : 'Escolha sua nova senha.'}
+                ? 'Recupere seu acesso'
+                : 'Escolha sua nova senha'}
         </Text>
-        <Text style={styles.muted}>
-          {mode === 'signup'
-            ? 'O beta é fechado para atletas adultos convidados.'
-            : 'Entre para acompanhar suas conquistas e encontrar seu próximo incentivo.'}
-        </Text>
+        {mode === 'signup' && (
+          <Text style={styles.muted}>O beta é fechado para atletas adultos convidados.</Text>
+        )}
         {mode === 'signup' && <Field label="Seu nome" value={name} onChange={setName} />}
         {mode !== 'newPassword' && <Field label="E-mail" value={email} onChange={setEmail} />}
         {mode !== 'reset' && (
@@ -138,7 +126,7 @@ export default function AuthScreen({
             >
               <Icon
                 name={adult ? 'checkbox' : 'square-outline'}
-                tint={adult ? color.orange : color.muted}
+                tint={adult ? color.accent : color.muted}
               />
               <Text style={[styles.small, { flex: 1 }]}>Confirmo que tenho 18 anos ou mais.</Text>
             </Pressable>
@@ -150,7 +138,7 @@ export default function AuthScreen({
             >
               <Icon
                 name={terms ? 'checkbox' : 'square-outline'}
-                tint={terms ? color.orange : color.muted}
+                tint={terms ? color.accent : color.muted}
               />
               <Text style={[styles.small, { flex: 1 }]}>
                 Li e aceito os termos e a política de privacidade.
@@ -173,7 +161,7 @@ export default function AuthScreen({
         <Button
           label={
             mode === 'login'
-              ? 'Entrar na minha história'
+              ? 'Entrar'
               : mode === 'signup'
                 ? 'Criar minha conta'
                 : mode === 'reset'

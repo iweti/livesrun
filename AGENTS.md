@@ -1,5 +1,6 @@
 # LivesRun
 
+- Ao modificar o projeto, consulte e registre decisões relevantes em `../iweti-obsidian/livesrun/brain/`, conforme as [orientações do vault](../iweti-obsidian/AGENTS.md#brain-dos-projetos).
 - Current scope: navigable frontend MVP with synthetic in-memory data. Do not provision, connect, or enable external databases/services without a new explicit user request. `npm run dev` starts only the interface.
 
 - Monorepo npm: `apps/mobile` (Expo), `apps/api` (Hono), `packages/core` (contracts and GPS calculations).

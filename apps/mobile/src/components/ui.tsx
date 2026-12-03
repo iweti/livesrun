@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TextInput, Pressable, Linking } from 'react-native';
+import { View, Text, TextInput, Pressable, Linking, Image } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { formatDistance, formatDuration, formatPace, type ActivitySummary } from '@livesrun/core';
 import { styles, color } from '../theme';
@@ -28,6 +28,8 @@ export function Button({
   icon?: IconName;
   disabled?: boolean;
 }) {
+  const tint =
+    variant === 'primary' ? color.onAccent : variant === 'danger' ? color.error : color.text;
   return (
     <Pressable
       accessibilityRole="button"
@@ -43,13 +45,11 @@ export function Button({
             : variant === 'secondary'
               ? styles.secondary
               : { backgroundColor: 'transparent' },
-        (pressed || disabled) && { opacity: 0.5 },
+        (pressed || disabled) && { opacity: disabled ? 0.5 : 0.82 },
       ]}
     >
-      {icon && <Icon name={icon} tint={variant === 'primary' ? '#111' : color.text} />}
-      <Text style={[styles.buttonText, { color: variant === 'primary' ? '#111' : color.text }]}>
-        {label}
-      </Text>
+      {icon && <Icon name={icon} tint={tint} />}
+      <Text style={[styles.buttonText, { color: tint }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -101,14 +101,13 @@ export function Footer() {
 }
 export function Brand() {
   return (
-    <View style={styles.row}>
-      <View style={styles.brandMark}>
-        <Icon name="pulse" size={25} tint="#111" />
-      </View>
-      <Text style={styles.brand}>
-        livesrun<Text style={{ color: color.orange }}>.</Text>
-      </Text>
-    </View>
+    <Image
+      source={require('../../assets/wordmark.png')}
+      accessible
+      accessibilityLabel="LivesRun"
+      resizeMode="contain"
+      style={styles.brand}
+    />
   );
 }
 export function Section({
@@ -219,7 +218,7 @@ export function Card({
         >
           <Icon
             name={activity.liked ? 'heart' : 'heart-outline'}
-            tint={activity.liked ? color.orange : color.muted}
+            tint={activity.liked ? color.accent : color.muted}
           />
           <Text style={styles.small}>{activity.likeCount} incentivos</Text>
         </Pressable>

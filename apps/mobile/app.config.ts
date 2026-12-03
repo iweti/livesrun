@@ -6,7 +6,7 @@ const config: ExpoConfig = {
   scheme: 'livesrun',
   version: '0.1.0',
   orientation: 'portrait',
-  userInterfaceStyle: 'dark',
+  userInterfaceStyle: 'light',
   ios: {
     bundleIdentifier: 'com.iweti.livesrun',
     supportsTablet: false,
@@ -47,7 +47,7 @@ const config: ExpoConfig = {
     name: 'LivesRun',
     shortName: 'LivesRun',
     favicon: './assets/icon.png',
-    description: 'Every Move Has a Story.',
+    description: 'Cada corrida, uma história.',
   },
   extra: { apiUrl: process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3010' },
 };

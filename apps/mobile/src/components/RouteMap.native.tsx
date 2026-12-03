@@ -2,13 +2,14 @@ import React from 'react';
 import MapView, { Polyline, Marker } from 'react-native-maps';
 import { View, Text } from 'react-native';
 import { routeSegments, type TrackPoint } from '@livesrun/core';
+import { color } from '../theme';
 export default function RouteMap({ points }: { points: TrackPoint[] }) {
   const segments = routeSegments(points),
     valid = segments.flat();
   if (!valid.length)
     return (
       <View style={{ padding: 30 }}>
-        <Text style={{ color: '#a9b4b8' }}>Sem pontos GPS válidos.</Text>
+        <Text style={{ color: color.muted }}>Sem pontos GPS válidos.</Text>
       </View>
     );
   const latitude = valid.reduce((s, p) => s + p.latitude, 0) / valid.length,
@@ -32,10 +33,10 @@ export default function RouteMap({ points }: { points: TrackPoint[] }) {
       }}
     >
       {segments.map((segment, i) => (
-        <Polyline key={i} coordinates={segment} strokeColor="#ff692b" strokeWidth={5} />
+        <Polyline key={i} coordinates={segment} strokeColor={color.accent} strokeWidth={5} />
       ))}
       <Marker coordinate={valid[0]} title="Início" />
-      <Marker coordinate={valid.at(-1)!} title="Fim" pinColor="#ff692b" />
+      <Marker coordinate={valid.at(-1)!} title="Fim" pinColor={color.accent} />
     </MapView>
   );
 }

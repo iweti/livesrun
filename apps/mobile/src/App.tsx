@@ -2,6 +2,7 @@ import { API_ENABLED } from './features';
 import { styles, color } from './theme';
 import { Icon, Button, Field, Footer, Brand, Section, Empty, Stat, Card } from './components/ui';
 import AuthScreen from './AuthScreen';
+import BrandHero from './components/BrandHero';
 import React, { useEffect, useState, useCallback } from 'react';
 import {
   View,
@@ -14,10 +15,10 @@ import {
   ActivityIndicator,
   AppState,
   Modal,
+  useWindowDimensions,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-import Svg, { Path, Circle } from 'react-native-svg';
 import * as Network from 'expo-network';
 import * as Sharing from 'expo-sharing';
 import { File, Paths } from 'expo-file-system';
@@ -76,6 +77,7 @@ async function confirmAction(title: string, text: string) {
 }
 
 export default function App() {
+  const { width } = useWindowDimensions();
   const { data: session, isPending } = useAppSession();
   const [demo, setDemo] = useState(!API_ENABLED),
     [page, setPage] = useState<Page>('home');
@@ -297,39 +299,39 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <SafeAreaView style={styles.safe}>
-        <StatusBar style="light" />
-        <View style={styles.header}>
-          <Brand />
-          {welcome ? (
-            <View style={styles.row}>
-              <View style={styles.beta}>
-                <Text style={styles.betaText}>{demo ? 'DEMONSTRAÇÃO' : 'BETA FECHADO'}</Text>
+        <StatusBar style="dark" />
+        <View style={styles.headerShell}>
+          <View style={styles.header}>
+            <Brand />
+            {welcome && (
+              <View style={styles.headerActions}>
+                <View style={styles.beta}>
+                  <Text style={styles.betaText}>{demo ? 'DEMONSTRAÇÃO' : 'BETA FECHADO'}</Text>
+                </View>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Abrir perfil"
+                  onPress={() => moveTo('profile')}
+                  style={styles.smallAvatar}
+                >
+                  <Text style={styles.avatarText}>
+                    {(profile?.name ?? session?.user.name ?? 'A')[0]}
+                  </Text>
+                </Pressable>
               </View>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Abrir perfil"
-                onPress={() => moveTo('profile')}
-                style={styles.smallAvatar}
-              >
-                <Text style={styles.avatarText}>
-                  {(profile?.name ?? session?.user.name ?? 'A')[0]}
-                </Text>
-              </Pressable>
-            </View>
-          ) : (
-            <Text style={styles.small}>EVERY MOVE HAS A STORY</Text>
-          )}
+            )}
+          </View>
         </View>
         {!!message && (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Fechar aviso"
             onPress={() => setMessage('')}
-            style={[styles.notice, failure && { borderColor: '#e48080' }]}
+            style={[styles.notice, failure && { borderColor: color.errorBorder }]}
           >
             <Icon
               name={failure ? 'alert-circle-outline' : 'information-circle-outline'}
-              tint={failure ? '#ffabab' : color.orange}
+              tint={failure ? color.error : color.accent}
             />
             <Text style={[styles.body, { flex: 1 }]}>{message}</Text>
             <Icon name="close" />
@@ -337,16 +339,16 @@ export default function App() {
         )}
         {busy && (
           <View style={{ position: 'absolute', right: 24, top: 96, zIndex: 50 }}>
-            <ActivityIndicator color={color.orange} />
+            <ActivityIndicator color={color.accent} />
           </View>
         )}
         {!welcome ? (
           <ScrollView contentContainerStyle={styles.authContent}>
             {isPending ? (
-              <ActivityIndicator color={color.orange} />
+              <ActivityIndicator color={color.accent} />
             ) : session && !session.user.emailVerified ? (
               <View style={[styles.card, { maxWidth: 520, width: '100%', alignSelf: 'center' }]}>
-                <Icon name="mail-open-outline" size={38} tint={color.orange} />
+                <Icon name="mail-open-outline" size={38} tint={color.accent} />
                 <Text style={styles.title}>Falta só confirmar seu e-mail.</Text>
                 <Text style={styles.body}>
                   Abra o link enviado para {session.user.email}. Depois volte para entrar e começar
@@ -396,7 +398,7 @@ export default function App() {
             <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
               {demo && (
                 <View style={styles.demoBar}>
-                  <Icon name="flask-outline" tint={color.orange} />
+                  <Icon name="flask-outline" tint={color.accent} />
                   <Text style={[styles.small, { flex: 1 }]}>
                     MVP navegável · dados fictícios · sem conexão com banco.
                   </Text>
@@ -414,7 +416,7 @@ export default function App() {
                     style={!API_ENABLED ? { display: 'none' } : undefined}
                     accessibilityLabel="Sair da demonstração"
                   >
-                    <Text style={{ color: color.orange, fontWeight: '700' }}>Sair</Text>
+                    <Text style={{ color: color.accent, fontWeight: '700' }}>Sair</Text>
                   </Pressable>
                 </View>
               )}
@@ -630,61 +632,17 @@ export default function App() {
                 </View>
               ) : page === 'home' ? (
                 <View style={{ gap: 28 }}>
-                  <View
-                    style={[
-                      styles.row,
-                      { justifyContent: 'space-between', alignItems: 'flex-start' },
-                    ]}
-                  >
-                    <View style={{ gap: 8, flex: 1 }}>
-                      <Text style={styles.eyebrow}>O SEU RITMO. A SUA HISTÓRIA.</Text>
-                      <Text style={styles.title}>
-                        Vamos escrever o{Platform.OS === 'web' ? ' próximo' : '\npróximo'} capítulo,{' '}
-                        {profile?.name.split(' ')[0] ?? 'atleta'}?
-                      </Text>
-                      <Text style={styles.muted}>
-                        Você não precisa ir mais rápido. Só precisa começar.
-                      </Text>
-                    </View>
-                  </View>
-                  <View style={styles.hero}>
-                    <View style={{ flex: 1, gap: 16, zIndex: 1 }}>
-                      <View style={styles.row}>
-                        <View style={styles.dot} />
-                        <Text style={styles.eyebrow}>CADA MOVIMENTO CONTA</Text>
-                      </View>
-                      <Text style={styles.heroTitle}>O próximo passo{`\n`}é todo seu.</Text>
-                      <Text style={[styles.body, { maxWidth: 330, color: '#d4dadc' }]}>
-                        Corra, caminhe, respire. Grandes histórias também começam devagar.
-                      </Text>
-                      <View style={{ alignSelf: 'flex-start' }}>
-                        <Button
-                          label="Começar meu treino"
-                          icon="arrow-forward"
-                          onPress={() => moveTo('record')}
-                        />
-                      </View>
-                    </View>
-                    <View style={styles.routeArt} pointerEvents="none">
-                      <Svg viewBox="0 0 340 300" width="100%" height="100%">
-                        <Path
-                          d="M310 35 C110 -5 325 175 130 110 S-30 180 110 185 S310 260 170 288"
-                          fill="none"
-                          stroke="#35423f"
-                          strokeWidth={34}
-                        />
-                        <Path
-                          d="M310 35 C110 -5 325 175 130 110 S-30 180 110 185 S310 260 170 288"
-                          fill="none"
-                          stroke={color.orange}
-                          strokeWidth={3}
-                          strokeDasharray="7 7"
-                        />
-                        <Circle cx={310} cy={35} r={10} fill={color.orange} />
-                        <Circle cx={170} cy={288} r={10} fill="#fff" />
-                      </Svg>
-                    </View>
-                  </View>
+                  <Text style={styles.title}>Olá, {profile?.name.split(' ')[0] ?? 'atleta'}!</Text>
+                  <BrandHero
+                    compact={width < 640}
+                    action={
+                      <Button
+                        label="Começar meu treino"
+                        icon="arrow-forward"
+                        onPress={() => moveTo('record')}
+                      />
+                    }
+                  />
                   <View style={styles.card}>
                     <View style={[styles.row, { justifyContent: 'space-between' }]}>
                       <Text style={styles.cardTitle}>Sua semana em movimento</Text>
@@ -732,18 +690,18 @@ export default function App() {
                               style={[
                                 styles.day,
                                 active && {
-                                  backgroundColor: color.orange,
-                                  borderColor: color.orange,
+                                  backgroundColor: color.primary,
+                                  borderColor: color.accent,
                                 },
                               ]}
                             >
                               {active ? (
-                                <Icon name="checkmark" tint="#111" size={18} />
+                                <Icon name="checkmark" tint={color.onAccent} size={18} />
                               ) : (
                                 <View
                                   style={[
                                     styles.dot,
-                                    { backgroundColor: '#586168', width: 5, height: 5 },
+                                    { backgroundColor: color.outline, width: 5, height: 5 },
                                   ]}
                                 />
                               )}
@@ -856,15 +814,15 @@ export default function App() {
                             style={[
                               styles.sportCard,
                               sport === s.id && {
-                                borderColor: color.orange,
-                                backgroundColor: '#251d18',
+                                borderColor: color.accent,
+                                backgroundColor: color.selection,
                               },
                             ]}
                           >
                             <Icon
                               name={s.icon}
                               size={38}
-                              tint={sport === s.id ? color.orange : color.muted}
+                              tint={sport === s.id ? color.accent : color.muted}
                             />
                             <Text style={styles.cardTitle}>{s.label}</Text>
                             <Text style={styles.small}>{s.sub}</Text>
@@ -873,7 +831,7 @@ export default function App() {
                       </View>
                       <View style={styles.card}>
                         <View style={styles.row}>
-                          <Icon name="location-outline" tint={color.orange} />
+                          <Icon name="location-outline" tint={color.accent} />
                           <Text style={styles.cardTitle}>Pronto para sair?</Text>
                         </View>
                         <Text style={styles.body}>
@@ -884,7 +842,7 @@ export default function App() {
                           Sem internet? Seu treino fica salvo no aparelho até poder sincronizar.
                         </Text>
                         {Platform.OS === 'web' && (
-                          <Text style={{ color: color.orange, lineHeight: 22 }}>
+                          <Text style={{ color: color.accent, lineHeight: 22 }}>
                             A gravação está disponível no app Android e iOS. Esta versão web permite
                             explorar a experiência e acessar sua conta.
                           </Text>
@@ -920,7 +878,8 @@ export default function App() {
                             style={[
                               styles.dot,
                               {
-                                backgroundColor: run.status === 'paused' ? '#d6be74' : color.orange,
+                                backgroundColor:
+                                  run.status === 'paused' ? color.paused : color.accent,
                               },
                             ]}
                           />
@@ -1025,7 +984,7 @@ export default function App() {
                   </Section>
                   {!!pending.length && (
                     <View style={styles.card}>
-                      <Icon name="cloud-upload-outline" tint={color.orange} />
+                      <Icon name="cloud-upload-outline" tint={color.accent} />
                       <Text style={styles.cardTitle}>
                         {pending.length} treino(s) salvo(s) neste aparelho
                       </Text>
@@ -1465,26 +1424,26 @@ export default function App() {
                   { id: 'history', label: 'Histórico', icon: 'stats-chart-outline' },
                   { id: 'profile', label: 'Perfil', icon: 'person-outline' },
                 ] as const
-              ).map((tab) => (
-                <Pressable
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: page === tab.id && !selected }}
-                  accessibilityLabel={tab.label}
-                  key={tab.id}
-                  onPress={() => moveTo(tab.id)}
-                  style={styles.navItem}
-                >
-                  <Icon
-                    name={tab.icon}
-                    size={23}
-                    tint={page === tab.id ? color.orange : color.muted}
-                  />
-                  <Text style={[styles.navLabel, page === tab.id && { color: color.orange }]}>
-                    {tab.label}
-                  </Text>
-                  {page === tab.id && <View style={styles.navDot} />}
-                </Pressable>
-              ))}
+              ).map((tab) => {
+                const active = page === tab.id && !selected;
+                return (
+                  <Pressable
+                    accessibilityRole="tab"
+                    aria-selected={active}
+                    accessibilityLabel={tab.label}
+                    key={tab.id}
+                    onPress={() => moveTo(tab.id)}
+                    style={styles.navItem}
+                  >
+                    <View style={[styles.navIcon, active && styles.navIconActive]}>
+                      <Icon name={tab.icon} size={23} tint={active ? color.accent : color.muted} />
+                    </View>
+                    <Text style={[styles.navLabel, active && { color: color.accent }]}>
+                      {tab.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
             </View>
           </>
         )}
@@ -1544,9 +1503,14 @@ function Chip({
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
-      style={[styles.chip, selected && { backgroundColor: '#38251b', borderColor: '#b74e24' }]}
+      style={[
+        styles.chip,
+        selected && { backgroundColor: color.selection, borderColor: color.accent },
+      ]}
     >
-      <Text style={{ color: selected ? '#ffad88' : color.muted, fontWeight: '600', fontSize: 13 }}>
+      <Text
+        style={{ color: selected ? color.accent : color.muted, fontWeight: '600', fontSize: 13 }}
+      >
         {label}
       </Text>
     </Pressable>
